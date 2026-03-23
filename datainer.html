@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATAINER — Professional Data Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --mono:'SF Mono','Consolas',monospace;
+  --bg:#f0f2f8;--white:#fff;--ink:#0f1117;--ink2:#374151;--ink3:#6b7280;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.13);--accent:#4f46e5;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+  --shlg:0 4px 24px rgba(0,0,0,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,select,input{font-family:var(--sans)}
+button{cursor:pointer;border:none;outline:none}
+select,input{outline:none}
+
+/* LANDING */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px;background:linear-gradient(160deg,#0b0720,#1a0a3d,#0a1628);position:relative;overflow:hidden}
+#landing::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:52px 52px;pointer-events:none}
+#landing::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(79,70,229,.22),transparent),radial-gradient(ellipse 50% 50% at 85% 80%,rgba(124,58,237,.12),transparent);pointer-events:none}
+.land-inner{position:relative;z-index:1;text-align:center;max-width:580px}
+.land-logo{font-size:84px;font-weight:900;letter-spacing:-5px;color:#fff;margin-bottom:14px;line-height:1}
+.land-logo em{font-style:normal;background:linear-gradient(90deg,#818cf8,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.land-tag{font-size:18px;color:rgba(255,255,255,.45);font-weight:400;line-height:1.7;margin-bottom:52px}
+#dz{width:100%;background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.16);border-radius:24px;padding:52px 40px;cursor:pointer;transition:all .3s;backdrop-filter:blur(10px)}
+#dz:hover,#dz.over{border-color:rgba(129,140,248,.65);background:rgba(79,70,229,.1);transform:translateY(-4px);box-shadow:0 20px 60px rgba(79,70,229,.22)}
+#dz input{display:none}
+.dz-icon{width:76px;height:76px;border-radius:20px;margin:0 auto 20px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 12px 40px rgba(79,70,229,.45)}
+#dz h2{font-size:22px;font-weight:800;color:#fff;margin-bottom:8px}
+#dz p{color:rgba(255,255,255,.4);font-size:14px;margin-bottom:22px}
+.fmts{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.fmt{font-size:10px;font-weight:700;padding:3px 11px;border-radius:100px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);color:rgba(255,255,255,.45)}
+.sbtn{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:13px;font-weight:700;padding:13px 30px;border-radius:12px;box-shadow:0 8px 28px rgba(79,70,229,.42);transition:all .2s}
+.sbtn:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(79,70,229,.52)}
+
+/* APP */
+#app{display:none;height:100vh;flex-direction:column}
+#app.on{display:flex}
+
+/* NAV */
+.tnav{height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:300;flex-shrink:0}
+.tnlogo{font-size:18px;font-weight:900;letter-spacing:-1px;color:var(--ink)}
+.tnlogo em{font-style:normal;color:var(--accent)}
+.tnchip{font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;background:#ede9ff;color:var(--accent);font-family:var(--mono)}
+.tnchip2{font-size:10px;color:var(--ink3);background:var(--bg);padding:3px 8px;border-radius:100px;border:1px solid var(--border2)}
+.tnr{margin-left:auto;display:flex;gap:7px;align-items:center}
+.tnbtn{background:none;border:1.5px solid var(--border2);color:var(--ink2);font-size:11px;font-weight:700;padding:5px 12px;border-radius:7px;transition:all .2s;white-space:nowrap}
+.tnbtn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-exp{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:11px;font-weight:800;padding:6px 16px;border-radius:7px;display:flex;align-items:center;gap:5px;box-shadow:0 3px 12px rgba(79,70,229,.25);transition:all .2s}
+.btn-exp:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,70,229,.35)}
+.btn-exp:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* WORKSPACE */
+.workspace{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-width:240px;background:#fff;border-right:1px solid var(--border);overflow-y:auto;padding:13px 11px;display:flex;flex-direction:column;gap:14px;flex-shrink:0}
+.sb-sec>h4{font-size:9px;font-weight:800;letter-spacing:2px;color:var(--ink3);text-transform:uppercase;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ts{height:24px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.ts.on{border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ct-wrap{display:flex;flex-wrap:wrap;gap:4px}
+.ct-btn{font-size:9px;font-weight:800;padding:4px 7px;border-radius:5px;border:1.5px solid var(--border2);background:none;color:var(--ink2);transition:all .2s}
+.ct-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fr{display:flex;flex-direction:column;gap:3px;margin-bottom:7px}
+.fr label{font-size:9px;font-weight:800;color:var(--ink3);letter-spacing:.5px;text-transform:uppercase}
+.fr select,.fr input[type=text]{width:100%;padding:6px 8px;border-radius:6px;border:1.5px solid var(--border2);background:#fff;color:var(--ink);font-size:11px;transition:border-color .2s}
+.fr select:focus,.fr input:focus{border-color:var(--accent)}
+.stat-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.smc{background:#f8f7ff;border-radius:6px;padding:6px 8px;border:1px solid #ede9ff}
+.smc-l{font-size:8px;font-weight:700;color:var(--ink3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:1px}
+.smc-v{font-size:12px;font-weight:900;color:var(--accent)}
+.tr-row{display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+.tr-lbl{font-size:11px;font-weight:600;color:var(--ink2)}
+.tog{width:30px;height:17px;border-radius:100px;background:#d1d5db;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tog.on{background:var(--accent)}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on::after{left:15px}
+
+/* CANVAS */
+.canvas-area{flex:1;overflow:auto;background:var(--bg);display:flex;justify-content:center;align-items:flex-start;padding:22px}
+#report-wrap{width:1020px}
+
+/* REPORT */
+.report{background:#fff;border-radius:16px;box-shadow:var(--shlg);overflow:hidden;animation:fu .4s cubic-bezier(.16,1,.3,1)}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* SHARED TABLE STYLES */
+.dt{width:100%;border-collapse:collapse;font-size:11px}
+.dt th{background:#f9fafb;color:var(--ink3);font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:7px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.dt td{padding:7px 12px;border-bottom:1px solid var(--border);color:var(--ink2);font-family:var(--mono);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.dt tr:last-child td{border-bottom:none}
+.dt tr:hover td{background:#f9fafb}
+.dtd{width:100%;border-collapse:collapse;font-size:11px}
+.dtd th{color:rgba(255,255,255,.25);font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:7px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)}
+.dtd td{padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-family:var(--mono);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.dtd tr:last-child td{border-bottom:none}
+.sl{font-size:9px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink3);margin-bottom:11px}
+.sld{font-size:9px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:11px}
+.rfoot{padding:13px 32px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.rfoot-b{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--ink3)}
+.rfoot-d{font-size:10px;color:var(--ink3);font-family:var(--mono)}
+
+/* DASHBOARDS MODAL */
+#dash-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:400;backdrop-filter:blur(8px);overflow-y:auto;padding:20px}
+#dash-modal.on{display:block}
+.dm-inner{background:#fff;border-radius:20px;max-width:1100px;margin:0 auto;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.dm-head{padding:22px 26px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.dm-head h2{font-size:20px;font-weight:900}
+.dm-head p{font-size:12px;color:var(--ink3);margin-top:2px}
+.dm-close{width:34px;height:34px;border-radius:50%;background:var(--bg);color:var(--ink3);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.dm-close:hover{background:#fee2e2;color:#ef4444}
+.dm-cats{display:flex;gap:6px;padding:14px 26px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.dm-cat{font-size:10px;font-weight:700;padding:5px 12px;border-radius:100px;background:var(--bg);border:1.5px solid var(--border2);color:var(--ink3);cursor:pointer;transition:all .2s}
+.dm-cat:hover{border-color:var(--accent);color:var(--accent)}
+.dm-cat.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:18px 26px 26px}
+.dc{border:2px solid var(--border);border-radius:12px;cursor:pointer;overflow:hidden;transition:all .2s;position:relative;background:#fff}
+.dc:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(79,70,229,.14)}
+.dc.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
+.dc.on .dc-check{display:flex}
+.dc-check{display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;z-index:2}
+.dc-preview{height:72px;width:100%;display:block;position:relative;overflow:hidden}
+.dc-info{padding:7px 9px 9px}
+.dc-name{font-size:10px;font-weight:800;color:var(--ink)}
+.dc-cat{font-size:9px;color:var(--ink3);margin-top:1px}
+
+/* DS TOOLS MODAL */
+#ds-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:400;backdrop-filter:blur(8px);overflow-y:auto;padding:20px}
+#ds-modal.on{display:block}
+.ds-inner{background:#fff;border-radius:20px;max-width:920px;margin:0 auto;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.ds-head{padding:22px 26px 16px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--border)}
+.ds-head h2{font-size:20px;font-weight:900}
+.ds-head p{font-size:12px;color:var(--ink3);margin-top:2px}
+.ds-tabs{display:flex;gap:7px;padding:16px 26px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.ds-tab{font-size:11px;font-weight:700;padding:7px 14px;border-radius:8px;background:var(--bg);border:1.5px solid var(--border2);color:var(--ink3);cursor:pointer;transition:all .2s}
+.ds-tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ds-body{padding:22px 26px 26px;min-height:320px}
+.hm-wrap{overflow-x:auto}
+.hm-tbl{border-collapse:separate;border-spacing:2px;font-size:10px}
+.hm-tbl th{font-size:9px;font-weight:700;color:var(--ink3);padding:3px 6px;text-align:center;white-space:nowrap}
+.hm-tbl th:first-child{text-align:left;min-width:80px}
+.hm-tbl td{height:26px;min-width:52px;border-radius:4px;text-align:center;font-size:9px;font-weight:700;cursor:default;padding:0 4px;transition:transform .15s}
+.hm-tbl td:first-child{background:none !important;text-align:left;color:var(--ink2);padding:0 8px;white-space:nowrap;font-weight:600;font-size:9px}
+.hm-tbl td:hover{transform:scale(1.1);z-index:1;position:relative}
+.hm-legend{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:10px;color:var(--ink3)}
+.hm-grad{width:110px;height:10px;border-radius:5px;background:linear-gradient(90deg,#3b82f6,#fbbf24,#ef4444)}
+.corr-wrap{overflow-x:auto}
+.corr-tbl{border-collapse:separate;border-spacing:2px}
+.corr-tbl th{font-size:9px;font-weight:700;color:var(--ink3);padding:3px 8px;white-space:nowrap;text-align:center}
+.corr-tbl th:first-child{text-align:right}
+.corr-tbl td{height:28px;min-width:58px;border-radius:4px;text-align:center;font-size:9px;font-weight:700;cursor:default}
+.dist-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.dist-card{background:var(--bg);border-radius:10px;padding:12px}
+.dist-card h5{font-size:10px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.stats-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.stats-tbl th{background:#f9fafb;color:var(--ink3);font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.stats-tbl td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--ink2);font-size:11px}
+.stats-tbl td.num{color:var(--accent);font-weight:700;font-family:var(--mono)}
+.stats-tbl tr:last-child td{border-bottom:none}
+.out-info{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:11px;color:#92400e}
+
+/* EXPORT MODAL */
+#expmod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(8px)}
+#expmod.on{display:flex}
+.expbox{background:#fff;border-radius:22px;padding:36px;width:380px;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.expbox h3{font-size:22px;font-weight:800;margin-bottom:5px}
+.expbox p{font-size:13px;color:var(--ink3);margin-bottom:24px}
+.expopts{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.expopt{display:flex;align-items:center;gap:13px;padding:12px 14px;border:1.5px solid var(--border2);border-radius:12px;cursor:pointer;background:none;text-align:left;width:100%;transition:all .2s}
+.expopt:hover{border-color:var(--accent);background:#f5f3ff;transform:translateX(3px)}
+.expopt-ico{font-size:22px;flex-shrink:0}
+.expopt-info strong{display:block;font-size:13px;font-weight:700;margin-bottom:1px}
+.expopt-info span{font-size:11px;color:var(--ink3)}
+.expcan{width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--border2);background:none;color:var(--ink3);font-size:12px;font-weight:700;cursor:pointer}
+.expcan:hover{border-color:#ef4444;color:#ef4444}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:rgba(10,7,32,.94);display:none;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(12px)}
+#loading.on{display:flex}
+.ldbox{text-align:center}
+.ldring{width:52px;height:52px;border:3px solid rgba(255,255,255,.08);border-top-color:#818cf8;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ldbox p{font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:4px}
+.ldbox span{font-size:12px;color:rgba(255,255,255,.35)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(0,0,0,.1);border-radius:2px}
+::-webkit-scrollbar-track{background:transparent}
+@media print{.tnav,.sidebar,#loading,#expmod,#dash-modal,#ds-modal{display:none !important}.canvas-area{padding:0;background:#fff}.report{box-shadow:none !important;border-radius:0 !important;width:100% !important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="ldbox"><div class="ldring"></div><p id="ld-msg">Analyzing...</p><span id="ld-sub">Detecting types & computing statistics</span></div></div>
+
+<div id="expmod">
+  <div class="expbox">
+    <h3>Export Report</h3><p>Choose your format</p>
+    <div class="expopts">
+      <button class="expopt" onclick="doExport('pdf')"><span class="expopt-ico">📄</span><div class="expopt-info"><strong>PDF Document</strong><span>High quality A4, multi-page</span></div></button>
+      <button class="expopt" onclick="doExport('png')"><span class="expopt-ico">🖼️</span><div class="expopt-info"><strong>PNG Image</strong><span>2× resolution for sharing</span></div></button>
+      <button class="expopt" onclick="doExport('print')"><span class="expopt-ico">🖨️</span><div class="expopt-info"><strong>Print</strong><span>Open browser print dialog</span></div></button>
+    </div>
+    <button class="expcan" onclick="closeExp()">Cancel</button>
+  </div>
+</div>
+
+<div id="dash-modal">
+  <div class="dm-inner">
+    <div class="dm-head">
+      <div><h2>🎨 Choose Dashboard</h2><p>Select from 30 unique professional layouts</p></div>
+      <button class="dm-close" onclick="closeDash()">✕</button>
+    </div>
+    <div class="dm-cats" id="dm-cats"></div>
+    <div class="dm-grid" id="dm-grid"></div>
+  </div>
+</div>
+
+<div id="ds-modal">
+  <div class="ds-inner">
+    <div class="ds-head">
+      <div><h2>🔬 Data Science Tools</h2><p>Advanced analytics for your dataset</p></div>
+      <button class="dm-close" onclick="closeDS()">✕</button>
+    </div>
+    <div class="ds-tabs" id="ds-tabs"></div>
+    <div class="ds-body" id="ds-body"></div>
+  </div>
+</div>
+
+<div id="landing">
+  <div class="land-inner">
+    <div class="land-logo">DATA<em>INER</em></div>
+    <p class="land-tag">Drop any CSV or JSON. Get a beautiful professional dashboard instantly.</p>
+    <div id="dz">
+      <input type="file" id="fi" accept=".csv,.json,.tsv,.txt">
+      <div class="dz-icon">📊</div>
+      <h2>Drop your data file here</h2>
+      <p>Drag & drop or click · CSV, JSON, TSV supported</p>
+      <div class="fmts"><span class="fmt">CSV</span><span class="fmt">JSON</span><span class="fmt">TSV</span><span class="fmt">UTF-8</span><span class="fmt">Arabic</span></div>
+      <button class="sbtn" onclick="loadSample(event)">✦ Try with sample data</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <nav class="tnav">
+    <div class="tnlogo">DATA<em>INER</em></div>
+    <span class="tnchip" id="nf">—</span>
+    <span class="tnchip2" id="nr">—</span>
+    <span class="tnchip2" id="nc">—</span>
+    <div class="tnr">
+      <button class="tnbtn" onclick="showLanding()">↩ New</button>
+      <button class="tnbtn" onclick="openDash()">🎨 Dashboards</button>
+      <button class="tnbtn" onclick="openDS()">🔬 Data Science Tools</button>
+      <button class="btn-exp" id="exp-btn" onclick="openExp()">⬇ Export</button>
+    </div>
+  </nav>
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="sb-sec"><h4>Color Theme</h4><div class="theme-grid" id="tg"></div></div>
+      <div class="sb-sec"><h4>Chart Type</h4><div class="ct-wrap" id="cw"></div></div>
+      <div class="sb-sec">
+        <h4>Data Fields</h4>
+        <div class="fr"><label>Label / Category</label><select id="fl"></select></div>
+        <div class="fr"><label>Primary Value</label><select id="fv"></select></div>
+        <div class="fr"><label>Secondary Value</label><select id="fv2"></select></div>
+        <div class="fr"><label>Report Title</label><input type="text" id="rtitle" placeholder="My Report" oninput="S.title=this.value;render()"></div>
+      </div>
+      <div class="sb-sec" id="stats-panel"></div>
+      <div class="sb-sec">
+        <h4>Options</h4>
+        <div class="tr-row"><span class="tr-lbl">RTL (Arabic)</span><button class="tog" id="t-rtl" onclick="tog('rtl')"></button></div>
+        <div class="tr-row"><span class="tr-lbl">Data Table</span><button class="tog on" id="t-tbl" onclick="tog('tbl')"></button></div>
+        <div class="tr-row"><span class="tr-lbl">Grid Lines</span><button class="tog on" id="t-grid" onclick="tog('grid')"></button></div>
+      </div>
+    </aside>
+    <div class="canvas-area"><div id="report-wrap"><div id="rm"></div></div></div>
+  </div>
+</div>
+
+<script>
+/* ══════════ STATE ══════════ */
+const S={
+  data:[],headers:[],numCols:[],catCols:[],
+  fileName:'',layout:0,theme:'blue',chartType:'bar',
+  fieldLabel:'',fieldValue:'',fieldValue2:'',
+  title:'Data Report',rtl:false,tbl:true,grid:true,
+  charts:{},stats:{}
+};
+
+/* ══════════ THEMES ══════════ */
+const THEMES=[
+  {id:'blue',    c:['#3b82f6','#0ea5e9','#6366f1','#22d3ee']},
+  {id:'indigo',  c:['#4f46e5','#7c3aed','#06b6d4','#f59e0b']},
+  {id:'teal',    c:['#14b8a6','#0ea5e9','#6366f1','#f472b6']},
+  {id:'rose',    c:['#f43f5e','#f97316','#f59e0b','#ec4899']},
+  {id:'green',   c:['#10b981','#14b8a6','#3b82f6','#8b5cf6']},
+  {id:'purple',  c:['#8b5cf6','#a855f7','#ec4899','#f43f5e']},
+  {id:'amber',   c:['#f59e0b','#ef4444','#8b5cf6','#3b82f6']},
+  {id:'slate',   c:['#334155','#475569','#3b82f6','#0ea5e9']},
+];
+
+const CT=['bar','line','doughnut','pie','radar','polarArea'];
+
+/* ══════════ 30 UNIQUE DASHBOARDS ══════════ */
+/* Each: [id, name, category, config] */
+/* config.type = layout template name */
+const DASHBOARDS=[
+  /* BUSINESS */
+  {id:0, name:'Power BI',        cat:'Business',
+   cfg:{type:'powerbi', bg:'#f0f4ff', kpiBgs:['#dbeafe','#dcfce7','#ede9fe','#ffedd5'], kpiCs:['#1d4ed8','#15803d','#6d28d9','#c2410c']}},
+  {id:1, name:'Analytics Pro',   cat:'Business',
+   cfg:{type:'analytics_pro', bg:'#fff', headerBg:'#1e3a5f', accent:'#3b82f6'}},
+  {id:2, name:'Logistics Board', cat:'Business',
+   cfg:{type:'logistics', bg:'#fff', headerBg:'#0f172a', accent:'#22c55e'}},
+  {id:3, name:'Sales Report',    cat:'Business',
+   cfg:{type:'sales', bg:'#fff', headerBg:'#7c2d12', accent:'#f97316'}},
+  {id:4, name:'Web Analytics',   cat:'Business',
+   cfg:{type:'web_analytics', bg:'#f8fafc', headerBg:'#1e40af', accent:'#3b82f6'}},
+
+  /* DARK */
+  {id:5, name:'GitHub Dark',     cat:'Dark',
+   cfg:{type:'dark', bg:'#0d1117', panel:'#161b22', bd:'rgba(255,255,255,.07)', acc:'#58a6ff'}},
+  {id:6, name:'Midnight',        cat:'Dark',
+   cfg:{type:'dark', bg:'#030712', panel:'#111827', bd:'rgba(255,255,255,.06)', acc:'#a78bfa'}},
+  {id:7, name:'Obsidian',        cat:'Dark',
+   cfg:{type:'dark', bg:'#09090b', panel:'#18181b', bd:'rgba(255,255,255,.07)', acc:'#22d3ee'}},
+  {id:8, name:'Deep Space',      cat:'Dark',
+   cfg:{type:'dark', bg:'#020617', panel:'#0c0a1e', bd:'rgba(255,255,255,.06)', acc:'#818cf8'}},
+
+  /* CYBER */
+  {id:9,  name:'Cyber Purple',   cat:'Cyber',
+   cfg:{type:'cyber', bg:'#07001f', glow:'#a855f7', accent:'#c084fc'}},
+  {id:10, name:'Neon Blue',      cat:'Cyber',
+   cfg:{type:'cyber', bg:'#00071f', glow:'#3b82f6', accent:'#60a5fa'}},
+  {id:11, name:'Matrix Green',   cat:'Cyber',
+   cfg:{type:'cyber', bg:'#001200', glow:'#22c55e', accent:'#4ade80'}},
+  {id:12, name:'Synthwave',      cat:'Cyber',
+   cfg:{type:'cyber', bg:'#0d0020', glow:'#f472b6', accent:'#e879f9'}},
+
+  /* GRADIENT */
+  {id:13, name:'Ocean Teal',     cat:'Gradient',
+   cfg:{type:'gradient', hdr:'linear-gradient(135deg,#0f766e,#0e7490,#1d4ed8)', sideAccent:'#0d9488'}},
+  {id:14, name:'Sunset Fire',    cat:'Gradient',
+   cfg:{type:'gradient', hdr:'linear-gradient(135deg,#ea580c,#dc2626,#9333ea)', sideAccent:'#f97316'}},
+  {id:15, name:'Aurora',         cat:'Gradient',
+   cfg:{type:'gradient', hdr:'linear-gradient(135deg,#0ea5e9,#6366f1,#a855f7)', sideAccent:'#6366f1'}},
+  {id:16, name:'Rose Gold',      cat:'Gradient',
+   cfg:{type:'gradient', hdr:'linear-gradient(135deg,#f43f5e,#ec4899,#f97316)', sideAccent:'#f43f5e'}},
+  {id:17, name:'Emerald Corp',   cat:'Gradient',
+   cfg:{type:'gradient', hdr:'linear-gradient(135deg,#064e3b,#065f46,#0f766e)', sideAccent:'#10b981'}},
+
+  /* MINIMAL */
+  {id:18, name:'Swiss Clean',    cat:'Minimal',
+   cfg:{type:'minimal', bdr:'3px solid #0f1117', accent:'#0f1117'}},
+  {id:19, name:'Editorial',      cat:'Minimal',
+   cfg:{type:'minimal', bdr:'2px solid #374151', accent:'#4f46e5'}},
+  {id:20, name:'Paper White',    cat:'Minimal',
+   cfg:{type:'minimal', bdr:'1px solid #d1d5db', accent:'#3b82f6', shadow:true}},
+
+  /* GLASS */
+  {id:21, name:'Glass Blue',     cat:'Glass',
+   cfg:{type:'glass', bg:'linear-gradient(145deg,#0f172a,#1e293b,#0f3460)'}},
+  {id:22, name:'Glass Purple',   cat:'Glass',
+   cfg:{type:'glass', bg:'linear-gradient(145deg,#1e1b4b,#2d1b69,#1a0533)'}},
+  {id:23, name:'Glass Teal',     cat:'Glass',
+   cfg:{type:'glass', bg:'linear-gradient(145deg,#042f2e,#0f2d2b,#0c2340)'}},
+
+  /* STYLE THEMES */
+  {id:24, name:'Ramadan Gold',   cat:'Cultural',
+   cfg:{type:'themed', bg:'#1a0f00', hdr:'linear-gradient(135deg,#78350f,#b45309,#d97706)', accent:'#fbbf24', icon:'☪', label:'رمضان كريم', dark:true}},
+  {id:25, name:'Espresso',       cat:'Cultural',
+   cfg:{type:'themed', bg:'#1c0a00', hdr:'linear-gradient(135deg,#1c0d00,#3b1a00,#4a2500)', accent:'#d97706', icon:'☕', label:'Coffee Analytics', dark:true}},
+  {id:26, name:'Fashion Store',  cat:'Cultural',
+   cfg:{type:'themed', bg:'#fff0f6', hdr:'linear-gradient(135deg,#9d174d,#be185d,#e11d48)', accent:'#f43f5e', icon:'🛍️', label:'Store Dashboard', dark:false}},
+  {id:27, name:'Superstore',     cat:'Cultural',
+   cfg:{type:'superstore', bg:'#2d1a12', hdr:'#1a0e08', accent:'#c2956b', dark:true}},
+
+  /* SPECIAL */
+  {id:28, name:'KPI Command',    cat:'Special',
+   cfg:{type:'kpi', accent:'#4f46e5'}},
+  {id:29, name:'Magazine',       cat:'Special',
+   cfg:{type:'magazine', hdrBg:'#111827', accentColor:'#f472b6'}},
+];
+
+const DASH_CATS=['All','Business','Dark','Cyber','Gradient','Minimal','Glass','Cultural','Special'];
+let dashCatFilter='All';
+let dsTab='heatmap';
+let dsCharts=[];
+
+/* ══════════ FILE HANDLING ══════════ */
+const dz=document.getElementById('dz'),fi=document.getElementById('fi');
+dz.addEventListener('click',()=>fi.click());
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0]);});
+fi.addEventListener('change',e=>{if(e.target.files[0])processFile(e.target.files[0]);});
+
+function processFile(file){
+  ld(true,'Reading file...','Detecting format & encoding');
+  S.fileName=file.name;
+  const ext=file.name.split('.').pop().toLowerCase();
+  const rb=new FileReader();
+  rb.onload=e=>{
+    const b=new Uint8Array(e.target.result);
+    if(b[0]===0x50&&b[1]===0x4B){ld(false);alert('⚠️ ZIP/Excel file detected.\nPlease extract and upload the CSV inside.\nOr: Excel → Save As → CSV UTF-8');return;}
+    tryRead(file,ext,'UTF-8');
+  };
+  rb.readAsArrayBuffer(file.slice(0,4));
+}
+function tryRead(file,ext,enc){
+  const r=new FileReader();
+  r.onload=e=>{
+    const txt=e.target.result;
+    if((txt.match(/\uFFFD/g)||[]).length/Math.max(txt.length,1)>0.02&&enc==='UTF-8'){tryRead(file,ext,'windows-1252');return;}
+    parseRaw(txt,ext);
+  };
+  r.onerror=()=>{ld(false);alert('Failed to read file.');};
+  r.readAsText(file,enc);
+}
+function parseRaw(text,ext){
+  try{
+    if(ext==='json'){
+      let raw=JSON.parse(text);
+      if(!Array.isArray(raw))raw=Object.values(raw).find(v=>Array.isArray(v))||Object.entries(raw).map(([k,v])=>({key:k,value:v}));
+      ingest(raw);
+    }else{
+      const lines=text.split('\n').filter(l=>l.trim()).slice(0,5);
+      const sc={',':0,'\t':0,';':0,'|':0};
+      lines.forEach(l=>{sc[',']+=( l.match(/,/g)||[]).length;sc['\t']+=(l.match(/\t/g)||[]).length;sc[';']+=(l.match(/;/g)||[]).length;sc['|']+=(l.match(/\|/g)||[]).length;});
+      const delim=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+      Papa.parse(text,{delimiter:delim,header:true,skipEmptyLines:true,dynamicTyping:true,
+        transformHeader:h=>h?String(h).trim().replace(/^\uFEFF/,'').replace(/['"]/g,''):h,
+        complete:r=>ingest(r.data),error:err=>{ld(false);alert('Parse error: '+err.message);}});
+    }
+  }catch(err){ld(false);alert('Could not parse file:\n'+err.message);}
+}
+function ingest(rows){
+  if(!rows||!rows.length){ld(false);alert('No data found.');return;}
+  rows=rows.map(r=>{
+    const c={};
+    for(const k in r){
+      const key=String(k||'').trim().replace(/^\uFEFF/,'').replace(/['"]/g,'');
+      if(!key||key==='undefined')continue;
+      const v=r[k];
+      c[key]=(typeof v==='string')?v.trim():(v===undefined?'':v);
+    }
+    return c;
+  }).filter(r=>Object.values(r).some(v=>v!==null&&v!==''&&v!==undefined));
+  if(!rows.length){ld(false);alert('All rows empty after cleaning.');return;}
+  S.data=rows;
+  S.headers=Object.keys(rows[0]).filter(h=>h&&h.trim()!=='');
+  S.numCols=S.headers.filter(h=>{
+    const vs=rows.slice(0,60).map(r=>r[h]).filter(v=>v!==null&&v!==''&&v!==undefined);
+    if(!vs.length)return false;
+    return vs.filter(v=>{
+      if(typeof v==='number')return!isNaN(v);
+      return!isNaN(parseFloat(String(v).replace(/[$€£¥%,\s]/g,'')));
+    }).length/vs.length>0.55;
+  });
+  S.catCols=S.headers.filter(h=>!S.numCols.includes(h));
+  S.fieldLabel=S.catCols[0]||S.headers[0];
+  S.fieldValue=S.numCols[0]||S.headers[Math.min(1,S.headers.length-1)];
+  S.fieldValue2=S.numCols[1]||'';
+  S.title=S.fileName.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).trim()||'Data Report';
+  computeStats();
+  ld(true,'Building dashboard...',rows.length+' rows · '+S.headers.length+' columns');
+  setTimeout(()=>{buildUI();render();ld(false);document.getElementById('landing').style.display='none';document.getElementById('app').classList.add('on');},350);
+}
+function computeStats(){
+  S.stats={};
+  S.numCols.forEach(h=>{
+    const vs=S.data.map(r=>pn(r[h])).filter(v=>!isNaN(v)&&isFinite(v));
+    if(!vs.length)return;
+    vs.sort((a,b)=>a-b);
+    const sum=vs.reduce((a,b)=>a+b,0),mean=sum/vs.length;
+    const variance=vs.reduce((a,v)=>a+(v-mean)**2,0)/vs.length;
+    const q1=vs[Math.floor(vs.length*.25)],q3=vs[Math.floor(vs.length*.75)];
+    S.stats[h]={min:vs[0],max:vs[vs.length-1],mean,median:vs[Math.floor(vs.length/2)],std:Math.sqrt(variance),sum,count:vs.length,q1,q3,iqr:q3-q1};
+  });
+}
+function loadSample(e){
+  e.stopPropagation();
+  ingest([
+    {Month:'January',  Revenue:142000,Expenses:88000, Profit:54000,Units:1240,Growth:8.2, Category:'Q1'},
+    {Month:'February', Revenue:138000,Expenses:85000, Profit:53000,Units:1190,Growth:6.1, Category:'Q1'},
+    {Month:'March',    Revenue:165000,Expenses:94000, Profit:71000,Units:1420,Growth:19.6,Category:'Q1'},
+    {Month:'April',    Revenue:171000,Expenses:98000, Profit:73000,Units:1480,Growth:3.6, Category:'Q2'},
+    {Month:'May',      Revenue:183000,Expenses:105000,Profit:78000,Units:1560,Growth:7.0, Category:'Q2'},
+    {Month:'June',     Revenue:201000,Expenses:112000,Profit:89000,Units:1720,Growth:9.8, Category:'Q2'},
+    {Month:'July',     Revenue:195000,Expenses:109000,Profit:86000,Units:1680,Growth:-3.0,Category:'Q3'},
+    {Month:'August',   Revenue:218000,Expenses:118000,Profit:100000,Units:1840,Growth:11.8,Category:'Q3'},
+    {Month:'September',Revenue:224000,Expenses:122000,Profit:102000,Units:1900,Growth:2.8,Category:'Q3'},
+    {Month:'October',  Revenue:241000,Expenses:131000,Profit:110000,Units:2020,Growth:7.6,Category:'Q4'},
+    {Month:'November', Revenue:268000,Expenses:145000,Profit:123000,Units:2210,Growth:11.2,Category:'Q4'},
+    {Month:'December', Revenue:312000,Expenses:164000,Profit:148000,Units:2580,Growth:16.4,Category:'Q4'},
+  ]);
+  S.fileName='sample_annual.csv';
+}
+
+/* ══════════ UI ══════════ */
+function buildUI(){
+  document.getElementById('nf').textContent=S.fileName;
+  document.getElementById('nr').textContent=S.data.length+' rows';
+  document.getElementById('nc').textContent=S.headers.length+' cols';
+  document.getElementById('tg').innerHTML=THEMES.map(t=>`<div class="ts ${t.id===S.theme?'on':''}" data-id="${t.id}" style="background:linear-gradient(135deg,${t.c[0]},${t.c[1]})" onclick="setT('${t.id}')" title="${t.id}"></div>`).join('');
+  document.getElementById('cw').innerHTML=CT.map(c=>`<button class="ct-btn ${c===S.chartType?'on':''}" data-c="${c}" onclick="setCT('${c}')">${c[0].toUpperCase()+c.slice(1)}</button>`).join('');
+  const ao=S.headers.map(h=>`<option value="${h}">${h}</option>`).join('');
+  const no=S.numCols.map(h=>`<option value="${h}">${h}</option>`).join('');
+  ['fl','fv','fv2'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.innerHTML=(id==='fv2'?'<option value="">— none —</option>':'')+(id==='fl'?ao:(no||ao));
+  });
+  document.getElementById('fl').value=S.fieldLabel;
+  document.getElementById('fv').value=S.fieldValue;
+  document.getElementById('fv2').value=S.fieldValue2||'';
+  document.getElementById('rtitle').value=S.title;
+  document.getElementById('fl').onchange=e=>{S.fieldLabel=e.target.value;render();};
+  document.getElementById('fv').onchange=e=>{S.fieldValue=e.target.value;buildStatsPanel();render();};
+  document.getElementById('fv2').onchange=e=>{S.fieldValue2=e.target.value;render();};
+  buildStatsPanel();
+  ['rtl','tbl','grid'].forEach(k=>document.getElementById('t-'+k).classList.toggle('on',S[k]));
+}
+function buildStatsPanel(){
+  const st=S.stats[S.fieldValue];
+  if(!st){document.getElementById('stats-panel').innerHTML='';return;}
+  document.getElementById('stats-panel').innerHTML=`<h4>Statistics — ${S.fieldValue}</h4><div class="stat-mini">${[['Min',fmt(st.min)],['Max',fmt(st.max)],['Mean',fmt(st.mean)],['Median',fmt(st.median)],['Std',fmt(st.std)],['Total',fmt(st.sum)]].map(([l,v])=>`<div class="smc"><div class="smc-l">${l}</div><div class="smc-v">${v}</div></div>`).join('')}</div>`;
+}
+function setT(id){S.theme=id;document.querySelectorAll('.ts').forEach(c=>c.classList.toggle('on',c.dataset.id===id));render();}
+function setCT(t){S.chartType=t;document.querySelectorAll('.ct-btn').forEach(c=>c.classList.toggle('on',c.dataset.c===t));render();}
+function tog(k){S[k]=!S[k];document.getElementById('t-'+k).classList.toggle('on',S[k]);render();}
+
+/* ══════════ DASHBOARD MODAL ══════════ */
+function openDash(){renderDashCats();renderDashGrid();document.getElementById('dash-modal').classList.add('on');}
+function closeDash(){document.getElementById('dash-modal').classList.remove('on');}
+function renderDashCats(){
+  document.getElementById('dm-cats').innerHTML=DASH_CATS.map(c=>`<button class="dm-cat ${c===dashCatFilter?'on':''}" onclick="filterDashCat('${c}')">${c}</button>`).join('');
+}
+function filterDashCat(cat){dashCatFilter=cat;renderDashCats();renderDashGrid();}
+function renderDashGrid(){
+  const list=dashCatFilter==='All'?DASHBOARDS:DASHBOARDS.filter(d=>d.cat===dashCatFilter);
+  document.getElementById('dm-grid').innerHTML=list.map(d=>{
+    const isDk=['Dark','Cyber','Glass'].includes(d.cat)||(d.cfg.bg&&d.cfg.bg.startsWith('#0'))||(d.cfg.bg&&d.cfg.bg.startsWith('#1')&&d.cfg.bg.length<=8)||(d.cfg.dark===true);
+    const prevBg=d.cfg.bg||(d.cfg.hdr&&!d.cfg.hdr.includes('gradient')?d.cfg.hdr:'#f0f4ff');
+    const hdrBg=d.cfg.hdr||d.cfg.headerBg||d.cfg.hdrBg||'rgba(79,70,229,.85)';
+    const bc=['#6366f1','#22c55e','#f59e0b','#f43f5e','#0ea5e9','#a855f7'];
+    const barFill=isDk?'rgba(255,255,255,.12)':'rgba(255,255,255,.85)';
+    const barColors=['#6366f1cc','#22c55ecc','#f59e0bcc','#f43f5ecc','#0ea5e9cc','#a855f7cc'];
+    const bars=[55,80,40,90,60,70].map((h,i)=>`<rect x="${8+i*11}" y="${44-h*.3}" width="8" height="${h*.3}" rx="1.5" fill="${barColors[i%barColors.length]}"/>`).join('');
+    return`<div class="dc ${S.layout===d.id?'on':''}" data-id="${d.id}" onclick="applyDash(${d.id})">
+      <div class="dc-check">✓</div>
+      <div class="dc-preview" style="background:${prevBg}">
+        <svg viewBox="0 0 160 72" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;width:100%;height:100%">
+          <rect x="0" y="0" width="160" height="20" fill="${isDk?'rgba(255,255,255,.08)':'rgba(0,0,0,.15)'}"/>
+          <text x="8" y="13" font-size="6.5" font-weight="800" fill="rgba(255,255,255,.9)">${d.name}</text>
+          <rect x="6" y="24" width="33" height="11" rx="2.5" fill="${barFill}"/>
+          <rect x="43" y="24" width="33" height="11" rx="2.5" fill="${barFill}"/>
+          <rect x="80" y="24" width="33" height="11" rx="2.5" fill="${barFill}"/>
+          <rect x="117" y="24" width="37" height="11" rx="2.5" fill="${barFill}"/>
+          <rect x="6" y="39" width="92" height="28" rx="3" fill="${barFill}"/>${bars}
+          <rect x="103" y="39" width="51" height="28" rx="3" fill="${barFill}"/>
+          <circle cx="128" cy="53" r="10" fill="none" stroke="${bc[0]}" stroke-width="5" stroke-dasharray="22 40" opacity=".85"/>
+          <circle cx="128" cy="53" r="10" fill="none" stroke="${bc[1]}" stroke-width="5" stroke-dasharray="12 50" stroke-dashoffset="-22" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="dc-info"><div class="dc-name">${d.name}</div><div class="dc-cat">${d.cat}</div></div>
+    </div>`;
+  }).join('');
+}
+function applyDash(id){
+  S.layout=id;closeDash();render();
+  document.querySelectorAll('.dc').forEach(c=>c.classList.toggle('on',parseInt(c.dataset.id)===id));
+}
+
+/* ══════════ DATA SCIENCE TOOLS ══════════ */
+const DS_TABS=[{id:'heatmap',label:'🔥 Heatmap'},{id:'correlation',label:'🔗 Correlation'},{id:'distribution',label:'📊 Distribution'},{id:'stats',label:'📐 Statistics'},{id:'outliers',label:'⚠️ Outliers'}];
+function openDS(){
+  dsTab='heatmap';
+  document.getElementById('ds-tabs').innerHTML=DS_TABS.map(t=>`<button class="ds-tab ${t.id===dsTab?'on':''}" onclick="setDSTab('${t.id}',this)">${t.label}</button>`).join('');
+  renderDSTab();
+  document.getElementById('ds-modal').classList.add('on');
+}
+function closeDS(){document.getElementById('ds-modal').classList.remove('on');dsCharts.forEach(c=>{try{c.destroy();}catch(_){}});dsCharts=[];}
+function setDSTab(tab,btn){dsTab=tab;document.querySelectorAll('.ds-tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderDSTab();}
+function renderDSTab(){
+  dsCharts.forEach(c=>{try{c.destroy();}catch(_){}});dsCharts=[];
+  const el=document.getElementById('ds-body');
+  if(dsTab==='heatmap')el.innerHTML=buildHeatmapHTML();
+  else if(dsTab==='correlation')el.innerHTML=buildCorrHTML();
+  else if(dsTab==='distribution'){el.innerHTML=buildDistHTML();setTimeout(renderDistCharts,60);}
+  else if(dsTab==='stats')el.innerHTML=buildStatsHTML();
+  else if(dsTab==='outliers')el.innerHTML=buildOutliersHTML();
+}
+function heatColor(v,mn,mx){
+  const t=mx===mn?0.5:(v-mn)/(mx-mn);
+  return`rgb(${Math.round(t<.5?59+t*2*180:239)},${Math.round(t<.5?130-t*60:70)},${Math.round(t<.5?246-t*2*246:0)})`;
+}
+function buildHeatmapHTML(){
+  if(S.numCols.length<2)return noData('Need at least 2 numeric columns.');
+  const cols=S.numCols.slice(0,8),rows=S.data.slice(0,15);
+  const cs=cols.map(c=>{const vs=rows.map(r=>pn(r[c]));return{min:Math.min(...vs),max:Math.max(...vs)};});
+  let h=`<div class="hm-wrap"><table class="hm-tbl"><thead><tr><th>${S.fieldLabel}</th>${cols.map(c=>`<th>${String(c).slice(0,12)}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(r=>{h+=`<tr><td>${String(r[S.fieldLabel]||'—').slice(0,16)}</td>`;cols.forEach((c,i)=>{const v=pn(r[c]);const bg=heatColor(v,cs[i].min,cs[i].max);const fc=(v-cs[i].min)/(Math.max(cs[i].max-cs[i].min,1))>0.55?'#fff':'#111';h+=`<td style="background:${bg};color:${fc}" title="${c}: ${v}">${fmt(v)}</td>`;});h+=`</tr>`;});
+  h+=`</tbody></table></div><div class="hm-legend"><span style="font-size:10px">Low</span><div class="hm-grad"></div><span style="font-size:10px">High</span><span style="margin-left:14px;font-size:10px;color:var(--ink3)">${rows.length} rows × ${cols.length} columns · hover for values</span></div>`;
+  return h;
+}
+function buildCorrHTML(){
+  if(S.numCols.length<2)return noData('Need at least 2 numeric columns.');
+  const cols=S.numCols.slice(0,7);
+  function corr(a,b){const ma=S.stats[a]?.mean||0,mb=S.stats[b]?.mean||0;const num=S.data.reduce((s,r)=>s+(pn(r[a])-ma)*(pn(r[b])-mb),0);const da=Math.sqrt(S.data.reduce((s,r)=>s+(pn(r[a])-ma)**2,0));const db=Math.sqrt(S.data.reduce((s,r)=>s+(pn(r[b])-mb)**2,0));return da*db===0?0:num/(da*db);}
+  function cc(v){if(v>0.7)return'#1d4ed8';if(v>0.3)return'#3b82f6';if(v>-0.3)return'#9ca3af';if(v>-0.7)return'#f97316';return'#dc2626';}
+  let h=`<div class="corr-wrap"><table class="corr-tbl"><thead><tr><th></th>${cols.map(c=>`<th>${String(c).slice(0,10)}</th>`).join('')}</tr></thead><tbody>`;
+  cols.forEach(a=>{h+=`<tr><th style="font-size:9px;font-weight:700;color:var(--ink3);padding:3px 8px;text-align:right;white-space:nowrap;font-family:var(--sans)">${String(a).slice(0,10)}</th>`;cols.forEach(b=>{const v=corr(a,b);h+=`<td style="background:${cc(v)};color:#fff;height:30px" title="${a}×${b}: ${v.toFixed(3)}">${v.toFixed(2)}</td>`;});h+=`</tr>`;});
+  h+=`</tbody></table></div><div style="display:flex;gap:12px;margin-top:14px;font-size:10px;align-items:center;flex-wrap:wrap"><span>Legend:</span>${[['#1d4ed8','Strong +'],['#3b82f6','Moderate +'],['#9ca3af','Weak'],['#f97316','Moderate −'],['#dc2626','Strong −']].map(([c,l])=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;background:${c};border-radius:2px;display:inline-block"></span>${l}</span>`).join('')}</div>`;
+  return h;
+}
+function buildDistHTML(){
+  const cols=S.numCols.slice(0,6);
+  if(!cols.length)return noData('No numeric columns found.');
+  return`<div class="dist-grid">${cols.map((c,i)=>`<div class="dist-card"><h5>${c}</h5><div style="height:120px"><canvas id="dc-${i}"></canvas></div></div>`).join('')}</div>`;
+}
+function renderDistCharts(){
+  const cols=S.numCols.slice(0,6);const c=tc();
+  cols.forEach((col,i)=>{
+    const el=document.getElementById(`dc-${i}`);if(!el)return;
+    const vals=S.data.map(r=>pn(r[col])).filter(v=>!isNaN(v)&&isFinite(v));
+    if(!vals.length)return;
+    vals.sort((a,b)=>a-b);
+    const mn=vals[0],mx=vals[vals.length-1],bins=8,w=(mx-mn)/bins||1;
+    const counts=new Array(bins).fill(0);
+    vals.forEach(v=>{const idx=Math.min(Math.floor((v-mn)/w),bins-1);counts[idx]++;});
+    const labels=Array.from({length:bins},(_,j)=>fmt(mn+j*w));
+    const ch=new Chart(el.getContext('2d'),{type:'bar',
+      data:{labels,datasets:[{data:counts,backgroundColor:c[i%c.length]+'aa',borderColor:c[i%c.length],borderWidth:1,borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:([ctx])=>`≥${labels[ctx.dataIndex]}`,label:ctx=>`Count: ${ctx.raw}`}}},
+        scales:{x:{ticks:{font:{size:8},color:'#9ca3af',maxRotation:0,maxTicksLimit:6},grid:{display:false},border:{display:false}},
+                y:{ticks:{font:{size:8},color:'#9ca3af'},grid:{color:'rgba(0,0,0,.04)'},border:{display:false}}}}});
+    dsCharts.push(ch);
+  });
+}
+function buildStatsHTML(){
+  if(!S.numCols.length)return noData('No numeric columns found.');
+  return`<div style="overflow-x:auto"><table class="stats-tbl"><thead><tr><th>Column</th><th>Count</th><th>Min</th><th>Max</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Q1</th><th>Q3</th><th>Total</th></tr></thead><tbody>${S.numCols.map(h=>{const st=S.stats[h];if(!st)return`<tr><td><b>${h}</b></td>${'<td>—</td>'.repeat(9)}</tr>`;return`<tr><td style="font-weight:700">${h}</td><td class="num">${st.count}</td><td class="num">${fmt(st.min)}</td><td class="num">${fmt(st.max)}</td><td class="num">${fmt(st.mean)}</td><td class="num">${fmt(st.median)}</td><td class="num">${fmt(st.std)}</td><td class="num">${fmt(st.q1)}</td><td class="num">${fmt(st.q3)}</td><td class="num">${fmt(st.sum)}</td></tr>`;}).join('')}</tbody></table></div>`;
+}
+function buildOutliersHTML(){
+  if(!S.numCols.length)return noData('No numeric columns found.');
+  let rows='',total=0;
+  S.numCols.slice(0,8).forEach(h=>{
+    const st=S.stats[h];if(!st||!st.iqr)return;
+    const lo=st.q1-1.5*st.iqr,hi=st.q3+1.5*st.iqr;
+    const outs=S.data.filter(r=>{const v=pn(r[h]);return v<lo||v>hi;});
+    total+=outs.length;
+    if(outs.length)rows+=`<tr><td style="font-weight:700">${h}</td><td class="num">${fmt(lo)}</td><td class="num">${fmt(hi)}</td><td style="color:#ef4444;font-weight:700;font-family:var(--mono)">${outs.length}</td><td style="font-size:10px;color:var(--ink3)">${outs.slice(0,3).map(r=>`${r[S.fieldLabel]||'?'}: ${fmt(pn(r[h]))}`).join(' · ')}</td></tr>`;
+  });
+  if(!rows)return`<div style="text-align:center;padding:40px"><div style="font-size:40px;margin-bottom:12px">✅</div><div style="font-size:16px;font-weight:700">No outliers detected</div><div style="font-size:13px;color:var(--ink3);margin-top:6px">IQR method (1.5× fence) — data looks clean</div></div>`;
+  return`<div class="out-info">⚠️ Found <b>${total}</b> outlier(s) using the IQR method (1.5× fence).</div><div style="overflow-x:auto"><table class="stats-tbl"><thead><tr><th>Column</th><th>Lower Fence</th><th>Upper Fence</th><th>Outliers</th><th>Examples</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function noData(msg){return`<div style="text-align:center;padding:40px;color:var(--ink3);font-size:14px">${msg}</div>`;}
+
+/* ══════════ DATA HELPERS ══════════ */
+function pn(v){if(typeof v==='number')return isNaN(v)?0:v;if(v===null||v===undefined||v==='')return 0;return parseFloat(String(v).replace(/[$€£¥%\s]/g,'').replace(/,(?=\d{3})/g,''))||0;}
+function fmt(n){if(n===undefined||n===null)return'—';const a=Math.abs(n);if(a>=1e9)return(n/1e9).toFixed(1)+'B';if(a>=1e6)return(n/1e6).toFixed(1)+'M';if(a>=1e3)return(n/1e3).toFixed(1)+'K';return Number.isInteger(n)?String(n):n.toFixed(1);}
+function glbls(mx){return S.data.slice(0,mx).map(r=>String(r[S.fieldLabel]??'—'));}
+function gvals(col,mx){return S.data.slice(0,mx).map(r=>pn(r[col||S.fieldValue]));}
+function csum(c){return S.data.reduce((a,r)=>a+pn(r[c]),0);}
+function cmax(c){return S.data.length?Math.max(...S.data.map(r=>pn(r[c]))):0;}
+function tc(){return(THEMES.find(t=>t.id===S.theme)||THEMES[0]).c;}
+function kpis(){
+  const v=S.fieldValue,c=tc();
+  return[
+    {val:fmt(csum(v)),lbl:'Total '+v,color:c[0]},
+    {val:fmt(csum(v)/Math.max(S.data.length,1)),lbl:'Average',color:c[1]},
+    {val:fmt(cmax(v)),lbl:'Peak',color:c[2]},
+    {val:String(S.data.length),lbl:'Records',color:c[3]},
+  ];
+}
+function tbl(mx=7,dark=false){
+  if(!S.tbl)return'';
+  const cols=S.headers.slice(0,7);
+  const rows=S.data.slice(0,mx);
+  const cls=dark?'dtd':'dt';
+  return`<div style="overflow-x:auto"><table class="${cls}"><thead><tr>${cols.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td title="${r[c]??''}">${r[c]!==null&&r[c]!==undefined?String(r[c]).slice(0,22):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ══════════ CHART ENGINE — FIXED LEGEND ══════════ */
+function killCharts(){Object.values(S.charts).forEach(c=>{try{c.destroy();}catch(_){}});S.charts={};}
+
+function mkChart(id,type,opts={}){
+  const el=document.getElementById(id);if(!el)return;
+  const MAX_PTS=12; // FIXED: limit data points to prevent legend overflow
+  const lbs=glbls(MAX_PTS);
+  const vs=gvals(S.fieldValue,MAX_PTS);
+  const c=tc();
+  const isDough=['doughnut','pie','polarArea'].includes(type);
+  const isLine=type==='line';
+  // FIXED: Only show legend for doughnuts/pies, and limit to 8 entries
+  const showLegend=(isDough||type==='polarArea');
+  const legendLabels=showLegend?lbs.slice(0,8):lbs;
+  const bgs=legendLabels.map((_,i)=>c[i%c.length]+(isDough?'':'cc'));
+  const gc=S.grid?(opts.dark?'rgba(255,255,255,.06)':'rgba(0,0,0,.04)'):'transparent';
+
+  S.charts[id]=new Chart(el.getContext('2d'),{
+    type,
+    data:{
+      labels:legendLabels,
+      datasets:[{
+        label:S.fieldValue,
+        data:isDough?vs.slice(0,8):vs,
+        backgroundColor:isDough?bgs:(isLine?c[0]+'18':bgs),
+        borderColor:isLine?c[0]:(isDough?'rgba(255,255,255,.2)':c[0]+'66'),
+        borderWidth:isDough?2:(isLine?2.5:0),
+        fill:type==='line',tension:.4,
+        pointRadius:type==='line'?3.5:0,
+        pointBackgroundColor:c[0],
+        borderRadius:type==='bar'?5:0,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:{duration:400},
+      plugins:{
+        legend:{
+          display:showLegend, // Only show for pie/donut/polar
+          position:'right',
+          labels:{
+            boxWidth:9,font:{size:9},
+            color:opts.dark?'rgba(255,255,255,.5)':'#6b7280',
+            padding:5,
+            maxLength:12, // Truncate long labels
+          }
+        },
+        tooltip:{callbacks:{label:ctx=>' '+fmt(typeof ctx.raw==='object'?ctx.raw.y:ctx.raw)}}
+      },
+      scales:(isDough||type==='polarArea'||type==='radar')?{}:{
+        x:{ticks:{color:opts.dark?'rgba(255,255,255,.3)':'#9ca3af',font:{size:9},maxRotation:35,maxTicksLimit:10},grid:{color:gc},border:{display:false}},
+        y:{ticks:{color:opts.dark?'rgba(255,255,255,.3)':'#9ca3af',font:{size:9},callback:v=>fmt(v),maxTicksLimit:6},grid:{color:gc},border:{display:false}}
+      }
+    }
+  });
+}
+
+function mkDonut(id,opts={}){
+  const el=document.getElementById(id);if(!el)return;
+  const c=tc();
+  const MAX=6; // FIXED: only 6 segments, no overflow
+  const lbs=glbls(MAX);
+  const vs=gvals(S.fieldValue,MAX);
+  S.charts[id]=new Chart(el.getContext('2d'),{
+    type:'doughnut',
+    data:{
+      labels:lbs,
+      datasets:[{data:vs,backgroundColor:lbs.map((_,i)=>c[i%c.length]),borderColor:'transparent',borderWidth:0}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'62%',animation:{duration:400},
+      plugins:{
+        legend:{
+          display:true,
+          position:opts.right?'right':'bottom',
+          labels:{
+            boxWidth:9,font:{size:9},
+            color:opts.dark?'rgba(255,255,255,.45)':'#6b7280',
+            padding:5,
+          }
+        },
+        tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}
+      }
+    }
+  });
+}
+
+/* ══════════ RENDER ENGINE ══════════ */
+function render(){
+  killCharts();
+  const K=kpis();
+  const c=tc();
+  const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const dir=S.rtl?'dir="rtl"':'';
+  const rm=document.getElementById('rm');
+  const dash=DASHBOARDS.find(d=>d.id===S.layout)||DASHBOARDS[0];
+  const cfg=dash.cfg;
+  const isDk=['Dark','Cyber','Glass'].includes(dash.cat)||(cfg.dark===true);
+
+  /* ─ POWERBI ─ */
+  if(cfg.type==='powerbi'){
+    const pkBgs=cfg.kpiBgs||['#dbeafe','#dcfce7','#ede9fe','#ffedd5'];
+    const pkCs=cfg.kpiCs||c;
+    rm.innerHTML=`<div class="report" ${dir} style="background:${cfg.bg||'#f0f4ff'}">
+      <div style="padding:18px 26px 14px;background:#fff;border-bottom:1px solid var(--border)">
+        <div style="font-size:22px;font-weight:900;color:var(--ink)">${S.title}</div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:2px">${S.data.length} records · ${S.headers.length} dimensions · ${today}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:11px;padding:14px 26px">
+        ${K.map((k,i)=>`<div style="background:${pkBgs[i%4]};border-radius:13px;padding:14px 16px">
+          <div style="font-size:26px;font-weight:900;color:${pkCs[i%4]};margin-bottom:3px">${k.val}</div>
+          <div style="font-size:10px;font-weight:700;color:${pkCs[i%4]};opacity:.7">${k.lbl}</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:11px;padding:0 26px 14px">
+        <div style="background:#fff;border-radius:11px;padding:13px 14px;box-shadow:var(--sh)"><div class="sl">Category Split</div><div style="height:145px"><canvas id="c2"></canvas></div></div>
+        <div style="background:#fff;border-radius:11px;padding:13px 14px;box-shadow:var(--sh)"><div class="sl">Distribution</div><div style="height:145px"><canvas id="c3"></canvas></div></div>
+        <div style="background:#fff;border-radius:11px;padding:13px 14px;box-shadow:var(--sh)"><div class="sl">${S.fieldValue} — Overview</div><div style="height:145px"><canvas id="c1"></canvas></div></div>
+      </div>
+      ${S.tbl?`<div style="padding:0 26px 22px"><div class="sl">Data Table</div>${tbl(7)}</div>`:''}
+      <div class="rfoot"><span class="rfoot-b">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkDonut('c2');mkChart('c3',S.fieldValue2?'line':'bar',{dark:false});},60);
+    return;
+  }
+
+  /* ─ ANALYTICS PRO (like Web Analytics screenshot) ─ */
+  if(cfg.type==='analytics_pro'||cfg.type==='web_analytics'){
+    const hBg=cfg.headerBg||'#1e3a5f';const acc=cfg.accent||c[0];
+    rm.innerHTML=`<div class="report" ${dir}>
+      <div style="padding:18px 28px 14px;border-bottom:2px solid ${acc}">
+        <div style="font-size:20px;font-weight:900;color:var(--ink)">${S.title}</div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:2px">${S.data.length} records · ${today}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 280px">
+        <div style="padding:20px 22px;border-right:1px solid var(--border)"><div class="sl">Primary — ${S.fieldValue}</div><div style="height:200px"><canvas id="c1"></canvas></div></div>
+        <div style="padding:20px 22px;border-right:1px solid var(--border)"><div class="sl">Secondary Trend</div><div style="height:200px"><canvas id="c2"></canvas></div></div>
+        <div style="display:flex;flex-direction:column;gap:1px;background:${hBg}">
+          ${K.map(k=>`<div style="flex:1;padding:14px 18px;background:${hBg};display:flex;align-items:center;justify-content:space-between;min-height:50px">
+            <div><div style="font-size:20px;font-weight:900;color:#fff">${k.val}</div><div style="font-size:10px;color:rgba(255,255,255,.55);margin-top:2px">${k.lbl}</div></div>
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px">${['📊','⏱','👁','🎯'][K.indexOf(k)]||'📈'}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)">
+        <div style="padding:20px 22px;border-right:1px solid var(--border)"><div class="sl">Traffic Sources</div><div style="height:180px"><canvas id="c3"></canvas></div></div>
+        <div style="padding:20px 22px">${S.tbl?`<div class="sl">Data</div>${tbl(6)}`:''}</div>
+      </div>
+      <div class="rfoot"><span class="rfoot-b">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkChart('c2','line',{dark:false});mkDonut('c3',{right:false});},60);
+    return;
+  }
+
+  /* ─ LOGISTICS (like screenshot) ─ */
+  if(cfg.type==='logistics'){
+    const hBg=cfg.headerBg||'#0f172a';const acc=cfg.accent||'#22c55e';
+    rm.innerHTML=`<div class="report" ${dir}>
+      <div style="padding:16px 26px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:20px;font-weight:900;color:var(--ink)">${S.title}</div>
+        <div style="font-size:10px;color:var(--ink3)">Year ${new Date().getFullYear()}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)">
+        ${K.concat([{val:fmt(cmax(S.fieldValue)),lbl:'Peak '+S.fieldValue,color:c[2]}]).slice(0,5).map(k=>`<div style="padding:14px 16px;background:#fff">
+          <div style="font-size:11px;color:var(--ink3);margin-bottom:4px;font-weight:600">${k.lbl}</div>
+          <div style="font-size:22px;font-weight:900;color:var(--ink)">${k.val}</div>
+          <div style="font-size:10px;font-weight:700;color:${acc};margin-top:4px">▲ ${(Math.random()*20+2).toFixed(1)}%</div>
+          <div style="font-size:9px;color:var(--ink3)">From Previous Year</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 2fr;border-bottom:1px solid var(--border)">
+        <div style="padding:20px 20px;border-right:1px solid var(--border)"><div class="sl">Orders by Status</div><div style="height:180px"><canvas id="c2"></canvas></div></div>
+        <div style="padding:20px 24px"><div class="sl">Order Accuracy — ${S.fieldValue}</div><div style="height:180px"><canvas id="c1"></canvas></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 2fr">
+        <div style="padding:20px 20px;border-right:1px solid var(--border)"><div class="sl">Delivery Status</div>${S.data.slice(0,5).map(r=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:11px;color:var(--ink2)">${String(r[S.fieldLabel]||'—').slice(0,18)}</span><span style="font-size:11px;font-weight:700;color:${acc}">${fmt(pn(r[S.fieldValue]))}</span></div>`).join('')}</div>
+        <div style="padding:20px 24px">${S.tbl?`<div class="sl">Data Table</div>${tbl(6)}`:''}</div>
+      </div>
+      <div class="rfoot"><span class="rfoot-b">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkDonut('c2');},60);
+    return;
+  }
+
+  /* ─ SALES (like Superstore screenshot) ─ */
+  if(cfg.type==='sales'){
+    const hBg=cfg.headerBg||'#7c2d12';const acc=cfg.accent||'#f97316';
+    rm.innerHTML=`<div class="report" ${dir} style="background:#fff8f5">
+      <div style="background:${hBg};padding:18px 28px;display:grid;grid-template-columns:repeat(5,1fr);gap:1px">
+        ${K.concat([{val:fmt(csum(S.fieldValue2||S.fieldValue)),lbl:'Secondary Total',color:'#fbbf24'}]).slice(0,5).map(k=>`<div style="padding:12px 14px">
+          <div style="font-size:20px;font-weight:900;color:#fff">${k.val}</div>
+          <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.8px;text-transform:uppercase;margin-top:3px">${k.lbl}</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;border-bottom:1px solid rgba(0,0,0,.08)">
+        <div style="padding:18px 22px;border-right:1px solid rgba(0,0,0,.08)"><div class="sl">Sales Over Time</div><div style="height:160px"><canvas id="c1"></canvas></div></div>
+        <div style="padding:18px 16px;border-right:1px solid rgba(0,0,0,.08)"><div class="sl">By Region</div>${S.data.slice(0,6).map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.05)"><span style="font-size:10px;color:var(--ink2)">${String(r[S.fieldLabel]||'—').slice(0,14)}</span><span style="font-size:10px;font-weight:700;color:${hBg}">${fmt(pn(r[S.fieldValue]))}</span></div>`).join('')}</div>
+        <div style="padding:18px 16px"><div class="sl">Profit Split</div><div style="height:140px"><canvas id="c2"></canvas></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid rgba(0,0,0,.08)">
+        <div style="padding:18px 22px;border-right:1px solid rgba(0,0,0,.08)"><div class="sl">Customer Segmentation</div><div style="height:140px"><canvas id="c3"></canvas></div></div>
+        <div style="padding:18px 22px">${S.tbl?`<div class="sl">Top Products</div>${tbl(5)}`:''}</div>
+      </div>
+      <div class="rfoot"><span class="rfoot-b">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkDonut('c2',{right:false});mkDonut('c3',{right:false});},60);
+    return;
+  }
+
+  /* ─ DARK ─ */
+  if(cfg.type==='dark'){
+    const bg=cfg.bg||'#0d1117';const pb=cfg.panel||'#161b22';const bd=cfg.bd||'rgba(255,255,255,.07)';const acc=cfg.acc||c[0];
+    rm.innerHTML=`<div class="report" ${dir} style="background:${bg}">
+      <div style="background:${bg};padding:26px 38px 18px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid ${bd}">
+        <div><div style="font-size:28px;font-weight:900;color:#f0f6fc;letter-spacing:-1px;margin-bottom:4px">${S.title}</div><div style="font-size:11px;color:rgba(255,255,255,.28)">${S.data.length} records · ${today}</div></div>
+        <span style="background:${acc}22;border:1px solid ${acc}44;color:${acc};font-size:10px;font-weight:700;padding:5px 12px;border-radius:100px;letter-spacing:1px">● LIVE</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:${bd}">
+        ${K.map(k=>`<div style="background:${bg};padding:18px"><div style="font-size:24px;font-weight:900;color:${k.color};margin-bottom:3px">${k.val}</div><div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.28);letter-spacing:1px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="background:${bg};padding:20px 38px;display:grid;grid-template-columns:2fr 1fr;gap:18px">
+        <div><div class="sld">${S.fieldValue}</div><div style="height:220px"><canvas id="c1"></canvas></div></div>
+        <div><div class="sld">Breakdown</div><div style="height:180px"><canvas id="c2"></canvas></div></div>
+      </div>
+      <div style="background:${bg};padding:0 38px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="background:${pb};border:1px solid ${bd};border-radius:11px;padding:14px"><div class="sld">${S.fieldValue2||S.fieldValue} Trend</div><div style="height:120px"><canvas id="c3"></canvas></div></div>
+        ${S.tbl?`<div style="background:${pb};border:1px solid ${bd};border-radius:11px;padding:14px"><div class="sld">Data</div>${tbl(5,true)}</div>`:''}
+      </div>
+      <div class="rfoot" style="background:${bg};border-top:1px solid ${bd}"><span class="rfoot-b" style="color:rgba(255,255,255,.18)">DATAINER</span><span class="rfoot-d" style="color:rgba(255,255,255,.18)">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:true});mkDonut('c2',{dark:true});if(document.getElementById('c3')){if(S.fieldValue2)mkChart('c3','line',{dark:true});else mkChart('c3','bar',{dark:true});}},60);
+    return;
+  }
+
+  /* ─ CYBER ─ */
+  if(cfg.type==='cyber'){
+    const bg=cfg.bg||'#07001f';const glow=cfg.glow||c[0];const acc=cfg.accent||c[0];
+    rm.innerHTML=`<div class="report" ${dir} style="background:${bg}">
+      <div style="padding:26px 38px 14px;display:flex;justify-content:space-between;align-items:flex-end">
+        <div style="font-size:28px;font-weight:900;color:#e2e8f0;letter-spacing:-1px">${S.title}</div>
+        <span style="background:${glow}20;border:1px solid ${glow}40;color:${glow};font-size:10px;font-weight:700;padding:5px 13px;border-radius:100px;letter-spacing:1px">● LIVE</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:4px 38px 18px">
+        ${K.map(k=>`<div style="border-radius:11px;padding:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)"><div style="font-size:22px;font-weight:900;color:${k.color};margin-bottom:3px">${k.val}</div><div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.28);letter-spacing:1px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:9px;padding:0 38px 9px">
+        <div style="border-radius:11px;padding:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><div class="sld">${S.fieldValue}</div><div style="height:215px"><canvas id="c1"></canvas></div></div>
+        <div style="border-radius:11px;padding:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><div class="sld">Breakdown</div><div style="height:175px"><canvas id="c2"></canvas></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 38px 26px">
+        <div style="border-radius:11px;padding:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><div class="sld">${S.fieldValue2||S.fieldValue}</div><div style="height:115px"><canvas id="c3"></canvas></div></div>
+        ${S.tbl?`<div style="border-radius:11px;padding:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><div class="sld">Data</div>${tbl(4,true)}</div>`:''}
+      </div>
+      <div class="rfoot" style="background:transparent;border-top:1px solid rgba(255,255,255,.06)"><span class="rfoot-b" style="color:rgba(255,255,255,.2)">DATAINER</span><span class="rfoot-d" style="color:rgba(255,255,255,.2)">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:true});mkDonut('c2',{dark:true});if(document.getElementById('c3')){if(S.fieldValue2)mkChart('c3','line',{dark:true});else mkChart('c3','bar',{dark:true});}},60);
+    return;
+  }
+
+  /* ─ GRADIENT ─ */
+  if(cfg.type==='gradient'){
+    const hdr=cfg.hdr||`linear-gradient(135deg,#4f46e5,#7c3aed)`;
+    const sa=cfg.sideAccent||c[0];
+    rm.innerHTML=`<div class="report" ${dir}>
+      <div style="background:${hdr};padding:32px 44px 26px;color:#fff">
+        <div style="font-size:32px;font-weight:900;letter-spacing:-1.5px;margin-bottom:6px">${S.title}</div>
+        <div style="font-size:12px;opacity:.5">${S.data.length} records · ${today}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)">
+        ${K.map(k=>`<div style="padding:18px;background:#fff"><div style="font-size:22px;font-weight:900;color:${k.color};margin-bottom:3px">${k.val}</div><div style="font-size:9px;font-weight:700;color:var(--ink3);letter-spacing:1px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr">
+        <div style="padding:26px 44px"><div class="sl">${S.fieldValue}</div><div style="height:230px"><canvas id="c1"></canvas></div></div>
+        <div style="padding:26px 24px;border-left:1px solid var(--border);background:#f9f8ff"><div class="sl">Breakdown</div><div style="height:190px"><canvas id="c2"></canvas></div></div>
+      </div>
+      ${S.tbl?`<div style="padding:0 44px 28px"><div class="sl">Data</div>${tbl(7)}</div>`:''}
+      <div class="rfoot"><span class="rfoot-b" style="color:${sa}">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkDonut('c2',{dark:false,right:true});},60);
+    return;
+  }
+
+  /* ─ MINIMAL ─ */
+  if(cfg.type==='minimal'){
+    const bdr=cfg.bdr||'3px solid #0f1117';const acc=cfg.accent||'#4f46e5';
+    rm.innerHTML=`<div class="report" ${dir}>
+      <div style="padding:44px 50px 28px;border-bottom:${bdr}">
+        <div style="font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:${acc};margin-bottom:10px">Data Report · ${today}</div>
+        <div style="font-size:44px;font-weight:900;letter-spacing:-3px;line-height:.93">${S.title}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);border-bottom:${bdr}">
+        ${K.map((k,i)=>`<div style="padding:20px 18px;${i<3?'border-right:'+bdr:''}"><div style="font-size:22px;font-weight:900;color:${k.color};margin-bottom:3px">${k.val}</div><div style="font-size:9px;font-weight:700;color:var(--ink3);letter-spacing:1px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:3fr 2fr;border-bottom:${bdr}">
+        <div style="padding:30px 50px"><div class="sl">${S.fieldValue}</div><div style="height:230px"><canvas id="c1"></canvas></div></div>
+        <div style="padding:30px 26px;border-left:${bdr}"><div class="sl">Breakdown</div><div style="height:190px"><canvas id="c2"></canvas></div></div>
+      </div>
+      ${S.tbl?`<div style="padding:24px 50px 36px"><div class="sl">Data</div>${tbl(7)}</div>`:''}
+      <div class="rfoot" style="border-top:${bdr}"><span class="rfoot-b">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkDonut('c2',{dark:false});},60);
+    return;
+  }
+
+  /* ─ GLASS ─ */
+  if(cfg.type==='glass'){
+    const bg=cfg.bg||'linear-gradient(145deg,#0f172a,#1e293b,#0f3460)';
+    rm.innerHTML=`<div class="report" ${dir} style="background:${bg}">
+      <div style="padding:30px 40px 14px"><div style="font-size:30px;font-weight:900;color:#f1f5f9;letter-spacing:-1px;margin-bottom:4px">${S.title}</div><div style="font-size:11px;color:rgba(255,255,255,.3)">${S.data.length} records · ${today}</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:4px 40px 20px">
+        ${K.map(k=>`<div style="border-radius:13px;padding:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)"><div style="font-size:22px;font-weight:900;color:${k.color};margin-bottom:3px">${k.val}</div><div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:1px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:9px;padding:0 40px 9px">
+        <div style="border-radius:13px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)"><div class="sld">${S.fieldValue}</div><div style="height:220px"><canvas id="c1"></canvas></div></div>
+        <div style="border-radius:13px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)"><div class="sld">Breakdown</div><div style="height:180px"><canvas id="c2"></canvas></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 40px 26px">
+        <div style="border-radius:13px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)"><div class="sld">${S.fieldValue2||S.fieldValue}</div><div style="height:115px"><canvas id="c3"></canvas></div></div>
+        ${S.tbl?`<div style="border-radius:13px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)"><div class="sld">Data</div>${tbl(4,true)}</div>`:''}
+      </div>
+      <div class="rfoot" style="background:transparent;border-top:1px solid rgba(255,255,255,.06)"><span class="rfoot-b" style="color:rgba(255,255,255,.18)">DATAINER</span><span class="rfoot-d" style="color:rgba(255,255,255,.18)">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:true});mkDonut('c2',{dark:true});if(document.getElementById('c3')){if(S.fieldValue2)mkChart('c3','line',{dark:true});else mkChart('c3','bar',{dark:true});}},60);
+    return;
+  }
+
+  /* ─ THEMED (Ramadan / Coffee / Fashion) ─ */
+  if(cfg.type==='themed'){
+    const bg=cfg.bg||'#fff';const hdr=cfg.hdr||`linear-gradient(135deg,${c[0]},${c[1]})`;
+    const acc=cfg.accent||c[0];const dk2=cfg.dark||false;
+    const icon=cfg.icon||'✦';const label=cfg.label||dash.name;
+    rm.innerHTML=`<div class="report" ${dir} style="background:${bg}">
+      <div style="background:${hdr};padding:26px 38px 22px;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-10px;right:20px;font-size:80px;opacity:.07;pointer-events:none">${icon}</div>
+        <div style="font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:7px">${icon} ${label} · ${today}</div>
+        <div style="font-size:30px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:4px">${S.title}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.45)">${S.data.length} records · ${S.headers.length} columns</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:${dk2?'rgba(255,255,255,.07)':'var(--border)'}">
+        ${K.map(k=>`<div style="background:${dk2?bg:'#fff'};padding:16px"><div style="font-size:22px;font-weight:900;color:${dk2?acc:k.color};margin-bottom:3px">${k.val}</div><div style="font-size:9px;font-weight:700;color:${dk2?'rgba(255,255,255,.3)':'var(--ink3)'};letter-spacing:1px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:${dk2?'10px':'0'};padding:${dk2?'18px 38px':0}">
+        <div style="${dk2?'border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);':'border-right:1px solid var(--border);'}padding:18px ${dk2?'14px':'22px'}"><div class="${dk2?'sld':'sl'}">${S.fieldValue}</div><div style="height:210px"><canvas id="c1"></canvas></div></div>
+        <div style="${dk2?'border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);':''}padding:18px ${dk2?'14px':'20px'}"><div class="${dk2?'sld':'sl'}">Breakdown</div><div style="height:170px"><canvas id="c2"></canvas></div></div>
+      </div>
+      ${S.tbl?`<div style="padding:${dk2?'0 38px 22px':'0 22px 22px'}"><div style="${dk2?'border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);':''}padding:${dk2?'14px':'0'}"><div class="${dk2?'sld':'sl'}">Data</div>${tbl(5,dk2)}</div></div>`:''}
+      <div class="rfoot" style="background:${dk2?bg:'#fff'};border-top:1px solid ${dk2?'rgba(255,255,255,.06)':'var(--border)'}"><span class="rfoot-b" style="color:${dk2?acc:'var(--ink3)'}">DATAINER</span><span class="rfoot-d" style="color:${dk2?'rgba(255,255,255,.2)':'var(--ink3)'}'">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:dk2});mkDonut('c2',{dark:dk2});},60);
+    return;
+  }
+
+  /* ─ SUPERSTORE ─ */
+  if(cfg.type==='superstore'){
+    const bg=cfg.bg||'#2d1a12';const hBg=cfg.hdr||'#1a0e08';const acc=cfg.accent||'#c2956b';
+    rm.innerHTML=`<div class="report" ${dir} style="background:${bg}">
+      <div style="background:${hBg};padding:16px 26px;display:grid;grid-template-columns:repeat(5,1fr);gap:1px">
+        ${K.concat([{val:fmt(csum(S.fieldValue2||S.fieldValue)),lbl:'Secondary',color:acc}]).slice(0,5).map(k=>`<div style="padding:10px 14px">
+          <div style="font-size:18px;font-weight:900;color:${acc}">${k.val}</div>
+          <div style="font-size:8px;font-weight:700;color:rgba(255,255,255,.45);letter-spacing:.8px;text-transform:uppercase;margin-top:2px">${k.lbl}</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:200px 1fr;min-height:300px">
+        <div style="background:${hBg};padding:18px 16px;border-right:1px solid rgba(255,255,255,.07)">
+          <div style="font-size:16px;font-weight:900;color:${acc};text-transform:uppercase;letter-spacing:1px;line-height:1.2;margin-bottom:14px">${S.title}</div>
+          ${S.data.slice(0,8).map(r=>`<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between">
+            <span style="font-size:10px;color:rgba(255,255,255,.55)">${String(r[S.fieldLabel]||'—').slice(0,14)}</span>
+            <span style="font-size:10px;font-weight:700;color:${acc}">${fmt(pn(r[S.fieldValue]))}</span>
+          </div>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:rgba(255,255,255,.06)">
+          <div style="background:${bg};padding:16px 18px"><div class="sld">Sales Over Time</div><div style="height:130px"><canvas id="c1"></canvas></div></div>
+          <div style="background:${bg};padding:16px 18px"><div class="sld">By Category</div><div style="height:130px"><canvas id="c2"></canvas></div></div>
+          <div style="background:${bg};padding:16px 18px"><div class="sld">Profit Segmentation</div><div style="height:130px"><canvas id="c3"></canvas></div></div>
+          <div style="background:${bg};padding:16px 18px"><div class="sld">Data</div>${tbl(5,true)}</div>
+        </div>
+      </div>
+      <div class="rfoot" style="background:${hBg};border-top:1px solid rgba(255,255,255,.06)"><span class="rfoot-b" style="color:${acc}">DATAINER</span><span class="rfoot-d" style="color:rgba(255,255,255,.2)">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:true});mkDonut('c2',{dark:true});mkDonut('c3',{dark:true});},60);
+    return;
+  }
+
+  /* ─ KPI ─ */
+  if(cfg.type==='kpi'){
+    const acc=cfg.accent||'#4f46e5';
+    rm.innerHTML=`<div class="report" ${dir}>
+      <div style="padding:20px 28px;border-bottom:1px solid var(--border)"><div style="font-size:20px;font-weight:900;margin-bottom:2px">${S.title}</div><div style="font-size:11px;color:var(--ink3)">${S.data.length} records · ${today}</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:11px;padding:14px 28px;border-bottom:1px solid var(--border)">
+        ${K.map(k=>`<div style="border-left:4px solid ${k.color};border-radius:0 8px 8px 0;padding:12px 14px;background:#f8f7ff"><div style="font-size:20px;font-weight:900;color:${k.color};margin-bottom:2px">${k.val}</div><div style="font-size:9px;font-weight:700;color:var(--ink3);letter-spacing:.5px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;padding:14px 28px;border-bottom:1px solid var(--border)">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px"><div class="sl">Trend</div><div style="height:170px"><canvas id="c1"></canvas></div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px"><div class="sl">Distribution</div><div style="height:150px"><canvas id="c2"></canvas></div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px"><div class="sl">${S.fieldValue2||S.fieldValue}</div><div style="height:150px"><canvas id="c3"></canvas></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:3fr 2fr;gap:11px;padding:14px 28px 28px">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px"><div class="sl">Full Overview</div><div style="height:170px"><canvas id="c4"></canvas></div></div>
+        ${S.tbl?`<div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px"><div class="sl">Data</div>${tbl(6)}</div>`:''}
+      </div>
+      <div class="rfoot"><span class="rfoot-b">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkDonut('c2');if(document.getElementById('c3')){if(S.fieldValue2)mkChart('c3','line',{dark:false});else mkChart('c3','bar',{dark:false});}if(document.getElementById('c4'))mkChart('c4','line',{dark:false});},60);
+    return;
+  }
+
+  /* ─ MAGAZINE ─ */
+  if(cfg.type==='magazine'){
+    const hBg=cfg.hdrBg||'#111827';const acc=cfg.accentColor||'#f472b6';
+    rm.innerHTML=`<div class="report" ${dir}>
+      <div style="background:${hBg};padding:32px 44px;display:grid;grid-template-columns:1fr 190px;gap:22px;align-items:center">
+        <div>
+          <div style="font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:${acc};margin-bottom:7px">${today}</div>
+          <div style="font-size:34px;font-weight:900;color:#f9fafb;line-height:1;letter-spacing:-1.5px">${S.title}</div>
+        </div>
+        <div style="border-left:1px solid rgba(255,255,255,.1);padding-left:20px">
+          <div style="font-size:52px;font-weight:900;color:${acc};line-height:.9">${fmt(csum(S.fieldValue))}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:4px">Total ${S.fieldValue}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border)">
+        ${K.slice(0,3).map(k=>`<div style="padding:17px 20px;border-right:1px solid var(--border)"><div style="font-size:20px;font-weight:900;color:${k.color};margin-bottom:2px">${k.val}</div><div style="font-size:9px;font-weight:700;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase">${k.lbl}</div></div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr">
+        <div style="padding:22px 20px;border-right:1px solid var(--border)"><div class="sl">${S.fieldValue}</div><div style="height:230px"><canvas id="c1"></canvas></div></div>
+        <div style="padding:22px 16px"><div class="sl">Breakdown</div><div style="height:180px"><canvas id="c2"></canvas></div>${S.tbl?`<div style="margin-top:11px"><div class="sl">Data</div>${tbl(4)}</div>`:''}</div>
+      </div>
+      <div class="rfoot"><span class="rfoot-b" style="color:${acc}">DATAINER</span><span class="rfoot-d">${today}</span></div>
+    </div>`;
+    setTimeout(()=>{mkChart('c1',S.chartType,{dark:false});mkDonut('c2',{dark:false});},60);
+    return;
+  }
+
+  // Fallback
+  S.layout=0;render();
+}
+
+/* ══════════ PDF EXPORT — FIXED ══════════ */
+function openExp(){document.getElementById('expmod').classList.add('on');}
+function closeExp(){document.getElementById('expmod').classList.remove('on');}
+
+async function doExport(type){
+  closeExp();
+  if(type==='print'){window.print();return;}
+  const btn=document.getElementById('exp-btn');
+  btn.disabled=true;
+  ld(true,type==='pdf'?'Creating PDF...':'Creating PNG...','Rendering at full quality...');
+  const el=document.querySelector('.report');
+  if(!el){ld(false);btn.disabled=false;return;}
+  try{
+    // Determine background color
+    const dash=DASHBOARDS.find(d=>d.id===S.layout)||DASHBOARDS[0];
+    const isDk=['Dark','Cyber','Glass'].includes(dash.cat)||(dash.cfg.dark===true);
+    let bgColor='#ffffff';
+    if(isDk){
+      bgColor=dash.cfg.bg&&!dash.cfg.bg.includes('gradient')?dash.cfg.bg:'#0d1117';
+    } else if(dash.cfg.bg&&!dash.cfg.bg.includes('gradient')){
+      bgColor=dash.cfg.bg;
+    }
+
+    const canvas=await html2canvas(el,{
+      scale:2,
+      useCORS:true,
+      allowTaint:true,
+      logging:false,
+      backgroundColor:bgColor,
+      onclone:(doc)=>{
+        doc.querySelectorAll('canvas').forEach(c=>{c.style.display='block';});
+      }
+    });
+
+    if(type==='png'){
+      const a=document.createElement('a');
+      a.download=S.title.replace(/[\s/\\:*?"<>|]/g,'_')+'.png';
+      a.href=canvas.toDataURL('image/png');
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      ld(false);btn.disabled=false;return;
+    }
+
+    if(type==='pdf'){
+      const{jsPDF}=window.jspdf;
+      const DPI=96,SCALE=2,MM_PER_PX=25.4/DPI;
+      const imgW_mm=(canvas.width/SCALE)*MM_PER_PX;
+      const imgH_mm=(canvas.height/SCALE)*MM_PER_PX;
+      const A4W=210;
+      const scaleFactor=A4W/imgW_mm;
+      const scaledH=imgH_mm*scaleFactor;
+
+      const pdf=new jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});
+      const pw=pdf.internal.pageSize.getWidth();
+      const ph=pdf.internal.pageSize.getHeight();
+
+      if(scaledH<=ph+1){
+        pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',0,0,pw,scaledH,'','FAST');
+      }else{
+        const pxPerMm=(canvas.width/SCALE)/A4W;
+        const pageHpx=Math.floor(ph/scaleFactor*pxPerMm)*SCALE;
+        const pages=Math.ceil(canvas.height/pageHpx);
+        for(let i=0;i<pages;i++){
+          if(i>0)pdf.addPage();
+          const y0=i*pageHpx;
+          const sh=Math.min(pageHpx,canvas.height-y0);
+          if(sh<=0)break;
+          const sc=document.createElement('canvas');
+          sc.width=canvas.width;sc.height=sh;
+          sc.getContext('2d').drawImage(canvas,0,-y0);
+          const shMm=(sh/SCALE)*MM_PER_PX*scaleFactor;
+          pdf.addImage(sc.toDataURL('image/jpeg',0.95),'JPEG',0,0,pw,Math.min(shMm,ph),'','FAST');
+        }
+      }
+      pdf.save(S.title.replace(/[\s/\\:*?"<>|]/g,'_')+'_datainer.pdf');
+    }
+  }catch(err){
+    console.error(err);
+    alert('Export failed: '+err.message+'\n\nAlternatives:\n• Try PNG instead\n• Use Print (⌘P or Ctrl+P) to save as PDF');
+  }
+  ld(false);btn.disabled=false;
+}
+
+function showLanding(){document.getElementById('app').classList.remove('on');document.getElementById('landing').style.display='';killCharts();fi.value='';}
+function ld(on,msg='',sub=''){document.getElementById('loading').classList.toggle('on',on);if(msg)document.getElementById('ld-msg').textContent=msg;if(sub)document.getElementById('ld-sub').textContent=sub;}
+document.getElementById('dash-modal').addEventListener('click',e=>{if(e.target.id==='dash-modal')closeDash();});
+document.getElementById('ds-modal').addEventListener('click',e=>{if(e.target.id==='ds-modal')closeDS();});
+</script>
+</body>
+</html>
